@@ -4,7 +4,7 @@
 > <br>
 > **Visiting Student** @ [ICT, CAS](http://www.ict.cas.cn/)
 
-I am passionate about **Efficient AI** and **LLM Post-training**. My goal is to build efficient and aligned large language models through **quantization** and **reinforcement learning**.
+I study **LLM pretraining and architecture**, with a focus on how attention and layer reuse shape learning in Transformers. My research on **scaling laws** asks when greater depth or width improves generalization and how those gains depend on the amount of training data. I also build **AI infrastructure** for serving quantized language models across heterogeneous accelerators.
 
 ---
 
@@ -19,10 +19,9 @@ I am passionate about **Efficient AI** and **LLM Post-training**. My goal is to 
 
 ### 🔬 Research Interests
 
-* 🧊 **Model Quantization** (PTQ, QAT, Hessian-based)
-* 🤖 **Reinforcement Learning** (RLHF, PPO, DPO)
-* 🧩 **Mixture of Experts** (MoE Architecture)
-* ⚡ **Inference Acceleration** (DeepSpeed, Megatron-LM)
+* 🧩 **LLM Pretraining & Architecture** — Training dynamics, efficient attention, and looped Transformers
+* 📈 **Scaling Laws** — [Depth scaling](https://arxiv.org/abs/2605.08297), [width scaling](https://arxiv.org/abs/2607.24887), and finite-sample gradient alignment
+* ⚡ **AI Infrastructure** — Distributed training, [low-bit quantization](https://arxiv.org/abs/2601.21626), and [heterogeneous LLM serving](https://arxiv.org/abs/2508.09204)
 
 ---
 
