@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Qualitative Test-Risk Mechanism for Scaling Behavior in Normalized Residual Networks · ICLR 2027</title>
+  <meta name="description" content="ICLR 2027 paper by Zeyu Liu, Jinhao Zhang, Daning Cheng, Jun Sun, Fen Xia, Boyang Zhang, Dongping Liu, Xiang Gao, Wenguang Chen and Yunquan Zhang. arXiv, PDF and 中文解读.">
+  <link rel="canonical" href="https://lvhaojieming.github.io/ZhangJinhaoBUPT.github.io/scaling/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath stroke='%232948c9' stroke-width='2.8' stroke-linejoin='round' fill='none' d='M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="A Qualitative Test-Risk Mechanism for Scaling Behavior in Normalized Residual Networks">
+  <meta property="og:description" content="ICLR 2027 · Zeyu Liu, Jinhao Zhang, Daning Cheng, Jun Sun, Fen Xia, Boyang Zhang, Dongping Liu, Xiang Gao, Wenguang Chen, Yunquan Zhang">
+  <meta property="og:url" content="https://lvhaojieming.github.io/ZhangJinhaoBUPT.github.io/scaling/">
+  <meta name="citation_title" content="A Qualitative Test-Risk Mechanism for Scaling Behavior in Normalized Residual Networks">
+  <meta name="citation_author" content="Zeyu Liu">
+  <meta name="citation_author" content="Jinhao Zhang">
+  <meta name="citation_author" content="Daning Cheng">
+  <meta name="citation_author" content="Jun Sun">
+  <meta name="citation_author" content="Fen Xia">
+  <meta name="citation_author" content="Boyang Zhang">
+  <meta name="citation_author" content="Dongping Liu">
+  <meta name="citation_author" content="Xiang Gao">
+  <meta name="citation_author" content="Wenguang Chen">
+  <meta name="citation_author" content="Yunquan Zhang">
+  <meta name="citation_conference_title" content="ICLR 2027">
+  <meta name="citation_arxiv_id" content="2605.08297">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2605.08297">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --ink: #101b34;
+      --blue: #2549c7;
+      background: #fff;
+      color: var(--ink);
+      font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: clamp(3rem, 8svh, 7rem) 4% clamp(10rem, 24svh, 22rem);
+      background: linear-gradient(180deg, #fff 58%, #f2f6ff);
+    }
+    main { width: 100%; text-align: center; position: relative; z-index: 1; }
+    p, h1 { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 3px solid #416bff; outline-offset: 5px; }
+    .venue {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      color: var(--blue);
+      font-size: clamp(1rem, 1.3vw, 1.2rem);
+      font-weight: 700;
+      letter-spacing: .105em;
+    }
+    .venue svg { width: 1.62em; height: 1.62em; }
+    h1 {
+      font: bold clamp(2.2rem, 4.65vw, 4.625rem)/1.08 "Times New Roman", Times, "Liberation Serif", serif;
+      letter-spacing: -.037em;
+      text-wrap: balance;
+      max-width: 17.5em;
+      margin: clamp(1.35rem, 3.4svh, 2.5rem) auto 0;
+    }
+    h1 a, h1 span { display: block; }
+    h1 b { font-weight: inherit; white-space: nowrap; }
+    h1 br { display: none; }
+    h1 em { color: var(--blue); font-weight: inherit; }
+    h1 a:hover { color: #25428c; }
+    .authors {
+      margin: clamp(1.5rem, 3.8svh, 2.6rem) auto 0;
+      max-width: 36em;
+      font-size: clamp(1.0625rem, 1.4vw, 1.275rem);
+      color: #49566c;
+      line-height: 1.75;
+      text-wrap: balance;
+    }
+    .authors span { white-space: nowrap; }
+    .authors strong { color: var(--blue); }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .85rem;
+      margin: clamp(1.9rem, 4.8svh, 3.25rem) auto 0;
+    }
+    nav a {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: .6rem;
+      min-height: 3.1rem;
+      padding: .75rem 1.25rem;
+      border: 1px solid transparent;
+      border-radius: .52rem;
+      font-size: 1rem;
+      line-height: 1.25;
+      color: #fff;
+      font-weight: 600;
+      transition: transform .18s, background-color .18s, box-shadow .18s;
+    }
+    nav svg { width: 1.26em; height: 1.26em; flex: none; }
+    .arxiv { background: #b31b1b; }
+    .pdf { background: #1748b8; }
+    .notes { background: #fff; border-color: #b9c9ee; color: #1c429e; }
+    .arxiv:hover { background: #951515; }
+    .pdf:hover { background: #113992; }
+    .notes:hover { background: #f0f5ff; }
+    nav a:hover { transform: translateY(-2px); box-shadow: 0 5px 13px #1429631c; }
+    nav a:active { transform: none; }
+    .surface {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: clamp(15rem, 40svh, 36rem);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    ::selection { background: #d9e5ff; color: #132753; }
+    @media (min-width: 48rem) and (max-width: 64rem) {
+      body { padding-bottom: clamp(13rem, 29svh, 23rem); }
+      .surface { height: clamp(13rem, 32svh, 26rem); }
+    }
+    @media (max-width: 48rem) {
+      body { padding: 3rem 5% clamp(11rem, 25svh, 14rem); }
+      .surface { height: clamp(10rem, 25svh, 14rem); }
+      h1 { font-size: clamp(2rem, 6vw, 2.8rem); max-width: 16em; }
+      h1 span { display: inline; }
+      h1 em { white-space: nowrap; }
+      .authors { font-size: 1rem; line-height: 1.8; }
+      nav { gap: .65rem; }
+      nav a { font-size: .9375rem; padding: .7rem .95rem; }
+    }
+    @media (max-width: 35rem) {
+      body { padding-top: 2.5rem; }
+      h1 { font-size: clamp(1.68rem, 9.1vw, 2.65rem); line-height: 1.1; }
+      .authors { margin-top: 1.4rem; line-height: 1.7; }
+      nav {
+        margin-top: 1.7rem;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        max-width: 24rem;
+      }
+      nav a { min-height: 2.9rem; gap: .38rem; padding-inline: .35rem; }
+      .notes { grid-column: 1 / -1; }
+    }
+    @media (max-width: 29rem) {
+      h1 { max-width: 9.1em; }
+      h1 br { display: inline; }
+    }
+    @media (min-width: 22rem) and (max-width: 24rem) {
+      nav a { font-size: .875rem; gap: .25rem; padding-inline: .25rem; }
+      nav { gap: .5rem; }
+    }
+    @media (max-width: 22rem) {
+      nav { grid-template-columns: 1fr; }
+      .authors { text-wrap: pretty; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      nav a { transition: none; }
+      nav a:hover { transform: none; }
+    }
+    @media print {
+      body { min-height: auto; padding: 2rem 0; }
+      .surface { display: none; }
+      nav a { color: var(--ink); background: none; border-color: #a9b1c2; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="venue">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m2 9 14-7 14 7-14 7z" fill="#d9e4ff"/>
+        <path d="m2 16 14 7 14-7M2 23l14 7 14-7"/>
+      </svg>
+      ICLR 2027
+    </p>
+    <h1>
+      <a href="https://arxiv.org/abs/2605.08297" aria-label="A Qualitative Test-Risk Mechanism for Scaling Behavior in Normalized Residual Networks">
+        <span>A Qualitative <br><b>Test-Risk</b> Mechanism</span>
+        <span><br>for <em>Scaling Behavior</em> <br>in</span>
+        <span>Normalized <br>Residual Networks</span>
+      </a>
+    </h1>
+    <p class="authors">
+      <span>Zeyu Liu,</span> <span><strong>Jinhao Zhang</strong>,</span>
+      <span>Daning Cheng,</span> <span>Jun Sun,</span> <span>Fen Xia,</span>
+      <span>Boyang Zhang,</span> <span>Dongping Liu,</span> <span>Xiang Gao,</span>
+      <span>Wenguang Chen,</span> <span>Yunquan Zhang</span>
+    </p>
+    <nav aria-label="Paper resources">
+      <a class="arxiv" href="https://arxiv.org/abs/2605.08297">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M4.5 4 19 21M19.5 4 5 20"/>
+          <path d="M6 2Q1 3 10 11L17 17q6 6 2 4" opacity=".65"/>
+        </svg>
+        arXiv 2605.08297
+      </a>
+      <a class="pdf" href="https://arxiv.org/pdf/2605.08297" aria-label="PDF Download (arXiv)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 2h9l5 5v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM14 2v6h5M8 12h7M8 16h5"/>
+        </svg>
+        PDF Download
+      </a>
+      <a class="notes" href="https://lvhaojieming.github.io/ZhangJinhaoBUPT.github.io/iclr2027/" lang="zh-CN">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 6Q7 3 2 4.5v14Q7 17 12 20q5-3 10-1.5v-14Q17 3 12 6v14"/>
+        </svg>
+        中文解读
+      </a>
+    </nav>
+  </main>
+  <svg class="surface" aria-hidden="true" viewBox="0 0 1600 360" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="paper" gradientUnits="userSpaceOnUse" x2="0" y2="360">
+        <stop stop-color="#eaf2ff"/>
+        <stop offset=".65" stop-color="#f7faff"/>
+        <stop offset="1" stop-color="#e1eaff"/>
+      </linearGradient>
+      <linearGradient id="wire" gradientUnits="userSpaceOnUse" x2="1600">
+        <stop stop-color="#154ad0"/>
+        <stop offset=".30" stop-color="#4373ed"/>
+        <stop offset=".53" stop-color="#8cb3fb"/>
+        <stop offset=".85" stop-color="#376bea"/>
+        <stop offset="1" stop-color="#2641c5"/>
+      </linearGradient>
+    </defs>
+    <g id="mesh" fill="none" stroke="url(#wire)" stroke-width="1.05" stroke-linejoin="round"></g>
+  </svg>
+  <script>
+    // Draw the decorative surface from back to front, hiding the grid behind each ridge.
+    const mesh = document.getElementById('mesh');
+    const bell = (x, y) => Math.exp(-x*x - y*y);
+    function point(u, v) {
+      const x = 800 + (u - .5) * (1540 + 640*v) + (v - .5)*160;
+      const y = 205 + 293*v
+        - 224*bell((u - .15 + .09*v)/.163, (v - .27)/.34)
+        - 269*bell((u - .83 - .13*v)/.18, (v - .38)/.33)
+        - 111*bell((u - .42 + .2*v)/.19, (v - .76)/.37)
+        + 26*Math.sin(u*10 + v*4);
+      return x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    const small = matchMedia('(max-width: 48rem)').matches;
+    const rows = small ? 26 : 48;
+    const cols = small ? 54 : 96;
+    const paths = [];
+    let previous;
+    for (let j = 0; j <= rows; j++) {
+      const row = [];
+      let cross = '';
+      for (let i = -8; i <= cols + 8; i++) {
+        const p = point(i/cols, j/rows);
+        if (previous) cross += 'M' + previous[row.length] + 'L' + p;
+        row.push(p);
+      }
+      const line = 'M' + row.join('L');
+      paths.push('<path stroke="none" fill="url(#paper)" d="' + line + 'V750H-400Z"/>');
+      paths.push('<path stroke-opacity="' + (.28 + .51*j/rows) + '" d="' + line + cross + '"/>');
+      previous = row;
+    }
+    mesh.innerHTML = paths.join('');
+  </script>
+</body>
+</html>
