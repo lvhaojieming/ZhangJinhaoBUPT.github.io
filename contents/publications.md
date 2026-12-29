@@ -10,13 +10,14 @@
     <div style="color: #666; font-size: 14px; font-style: italic; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
       <strong style="color: #d73a49;">ICLR 2027</strong>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
       <a href="https://arxiv.org/abs/2605.08297">
         <img src="https://img.shields.io/badge/arXiv-2605.08297-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv">
       </a>
       <a href="https://arxiv.org/pdf/2605.08297">
         <img src="https://img.shields.io/badge/PDF-Download-00509e?style=flat-square&logo=adobe-acrobat-reader&logoColor=white" alt="PDF">
       </a>
+      <a lang="zh-CN" href="./iclr2027/" style="color: #0366d6; font-size: 14px; font-weight: 600;">中文解读</a>
     </div>
   </div>
 

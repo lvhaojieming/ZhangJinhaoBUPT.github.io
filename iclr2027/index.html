@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICLR 2027 | 归一化残差网络 Scaling 行为的完整数学证明链</title>
+  <meta name="description" content="ICLR 2027 论文《A Qualitative Test-Risk Mechanism for Scaling Behavior in Normalized Residual Networks》核心数学理论与完整证明链路解析。" />
+
+  <!-- MathJax v3 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'none'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      chtml: {
+        scale: 1.0,
+        minScale: 0.5
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-callout: #f1f5f9;
+      --bg-theorem: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-subtle: #111827;
+      --bg-card: #131c31;
+      --bg-callout: #172033;
+      --bg-theorem: #141e33;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-light: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.3);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #06b6d4);
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .badge-iclr {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 52px 24px 44px;
+    }
+
+    .hero-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 20px;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    .hero-summary {
+      margin: 0 0 24px;
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      max-width: 780px;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .toc {
+      position: sticky;
+      top: 76px;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      margin: 0 0 10px;
+    }
+
+    .toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc li {
+      margin: 2px 0;
+    }
+
+    .toc a {
+      display: block;
+      padding: 5px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .toc a.active {
+      color: var(--accent);
+      font-weight: 600;
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+
+    .toc .toc-sub {
+      padding-left: 18px;
+      font-size: 0.8rem;
+    }
+
+    /* Article */
+    article {
+      min-width: 0;
+      max-width: 820px;
+    }
+
+    article h2 {
+      margin: 48px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.45rem;
+      line-height: 1.35;
+      font-weight: 750;
+      scroll-margin-top: 84px;
+    }
+
+    article h2:first-child {
+      margin-top: 0;
+    }
+
+    article h3 {
+      margin: 28px 0 12px;
+      font-size: 1.12rem;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--text);
+      scroll-margin-top: 84px;
+    }
+
+    article p {
+      margin: 0 0 16px;
+      color: var(--text);
+    }
+
+    article ul, article ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+
+    article li {
+      margin-bottom: 8px;
+    }
+
+    /* MathJax responsive container */
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: 8px 4px;
+      margin: 14px 0 !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Theorem / Callout boxes */
+    .box {
+      margin: 20px 0;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-theorem);
+      border-left: 4px solid var(--accent);
+    }
+
+    .box.emerald {
+      border-left-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .box.amber {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .box-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .box p:last-child, .box ul:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Flowchart wrapper */
+    .diagram-card {
+      margin: 24px 0;
+      padding: 20px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-light);
+      margin-top: 10px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Three-column takeaway grid */
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .tri-card {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+    }
+
+    .tri-card .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .tri-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .tri-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-light);
+      background: var(--bg-subtle);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 28px 18px 64px;
+      }
+      .toc {
+        position: static;
+        max-height: none;
+      }
+      .tri-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 36px 18px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span class="badge-iclr">ICLR 2027</span>
+        <span>Scaling Theory Notes</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn-icon" href="../">返回主页</a>
+        <button class="btn-icon" id="theme-toggle" type="button" aria-label="切换深浅色模式">深色模式</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-meta">
+        <span class="badge-iclr">ICLR 2027 Accepted</span>
+        <span>深度学习理论 · Scaling Law · 完整证明链路解析</span>
+      </div>
+      <h1>归一化残差网络 Scaling 行为的完整数学证明链</h1>
+      <p class="hero-subtitle">A Qualitative Test-Risk Mechanism for Scaling Behavior in Normalized Residual Networks</p>
+      <p class="hero-summary">
+        本文剥离工程细节，系统拆解该工作从“局部一阶微扰”直达“有限样本测试风险不等式”与“两阶段幂律包络”的完整数学推导：
+        <strong>深度</strong>通过打开非正交切空间创造下降方向，<strong>宽度</strong>在深层弱信号区维持有限样本可观测性，<strong>数据</strong>支付扩展假设类的统计复杂度代价。
+      </p>
+      <div class="hero-links">
+        <a class="pill-btn primary" href="#sec-overview">开始阅读证明链</a>
+        <a class="pill-btn" href="../">个人学术主页</a>
+        <!-- 录用后可将下方 # 替换为正式 OpenReview / arXiv / GitHub 链接 -->
+        <a class="pill-btn" href="#sec-experiments">实验印证</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="toc" aria-label="文章目录">
+      <p class="toc-title">目录导航</p>
+      <ul>
+        <li><a href="#sec-overview">一、问题形式化与全局蓝图</a></li>
+        <li><a href="#sec-module1">二、一阶非退化与跳板模型</a></li>
+        <li><a class="toc-sub" href="#sec-m1-jacobian">1. 参数雅可比与 Lemma 2</a></li>
+        <li><a class="toc-sub" href="#sec-m1-equiv">2. Condition 1 充要等价性</a></li>
+        <li><a class="toc-sub" href="#sec-m1-zero">3. 零输出残差块可实现性</a></li>
+        <li><a href="#sec-module2">三、范数 Rademacher 复杂度界</a></li>
+        <li><a class="toc-sub" href="#sec-m2-lemma1">1. Lemma 1 六步证明</a></li>
+        <li><a class="toc-sub" href="#sec-m2-eng">2. 工程稳定项移除奇异假设</a></li>
+        <li><a href="#sec-module3">四、两条互补的测试风险闭环</a></li>
+        <li><a class="toc-sub" href="#sec-m3-pathA">路径 A：Theorem 5</a></li>
+        <li><a class="toc-sub" href="#sec-m3-pathB">路径 B：Theorem 2</a></li>
+        <li><a href="#sec-module4">五、梯度对齐与宽度的数学使命</a></li>
+        <li><a href="#sec-module5">六、进阶：两阶段幂律推导</a></li>
+        <li><a href="#sec-experiments">七、实验印证</a></li>
+      </ul>
+    </aside>
+
+    <article>
+      <!-- Section 1 -->
+      <h2 id="sec-overview">一、问题形式化与全局证明蓝图</h2>
+      <p>
+        经验 Scaling Law 表明，随着模型深度、宽度与训练数据同步增长，测试损失往往呈现可预测的下降。但在统计学习理论中，单纯增加网络深度导致假设空间扩大，并不能直接推出测试风险下降：必须同时回答三个问题——扩大的假设类中是否<strong>确实存在</strong>更优函数、优化过程能否<strong>捕获</strong>该增益、以及该增益能否克服有限样本泛化误差并<strong>传递</strong>至测试集。
+      </p>
+
+      <h3>1. 基本符号与深度扩展设定</h3>
+      <p>
+        设数据分布为 $\mathcal{D}$，训练集 $S_{\text{train}}=\{(x_i,y_i)\}_{i=1}^M \sim \mathcal{D}^M$ 与测试集 $S_{\text{test}}=\{(\tilde{x}_j,\tilde{y}_j)\}_{j=1}^K \sim \mathcal{D}^K$ 相互独立。损失函数 $l:\mathbb{R}^C \times \mathcal{Y} \to [0, B_l]$ 在预测值上满足 $L_l$-Lipschitz 条件。对任意预测器 $f$，定义经验训练风险、经验测试风险与总体风险：
+      </p>
+      $$\mathcal{L}_{\text{train}}(f) := \frac{1}{M}\sum_{i=1}^M l(f(x_i), y_i), \quad \mathcal{L}_{\text{test}}(f) := \frac{1}{K}\sum_{j=1}^K l(f(\tilde{x}_j), \tilde{y}_j), \quad R(f) := \mathbb{E}_{(x,y)\sim\mathcal{D}}[l(f(x), y)]$$
+      <p>
+        在指定中间层 $l^*$ 将旧模型分解为 $f = f_{\text{top}} \circ f_{\text{bot}}$，其中 $f_{\text{bot}}:\mathcal{X} \to \mathbb{R}^N$，$f_{\text{top}}:\mathbb{R}^N \to \mathbb{R}^C$，$N$ 为层 $l^*$ 处的隐藏表示宽度。给定旧假设类 $\mathcal{H}_{\text{old}}$ 中已训练好的参考模型 $f_{\text{old}}^*$，在层 $l^*$ 后插入一个纯加性残差块 $z \mapsto z + h_\theta(z)$（参数化为 $h_\theta \in \mathcal{F}_{\text{res}}$，满足零初始化 $h_0 = 0$，自身不带外置归一化，后续归一化算子归入 $f_{\text{top}}$），得到扩展假设类：
+      </p>
+      $$\mathcal{H}_{\text{new}} := \left\{ x \mapsto f_{\text{top}}\big(f_{\text{bot}}(x) + h_\theta(f_{\text{bot}}(x))\big) : f \in \mathcal{H}_{\text{old}}, \ h_\theta \in \mathcal{F}_{\text{res}} \right\}$$
+      <p>
+        在这一约定下，$h_0 = 0$ 在 Pre-Norm 与 Post-Norm 两种架构中均严格还原旧模型 $f_{\text{old}}^*$，归一化位置仅改变后续复杂度界中的层级常数。记层 $l^*$ 处的隐藏表示为 $z = x^{(l^*)} := f_{\text{bot}}(x)$，单样本激活梯度为 $\zeta := \nabla_z l(f_{\text{top}}(z), y) \in \mathbb{R}^N$，定义其总体均值、协方差矩阵以及训练集与测试集的经验均值：
+      </p>
+      $$\bar{\mu} := \mathbb{E}[\zeta], \quad \Sigma := \mathrm{Cov}(\zeta), \quad \mu := \frac{1}{M}\sum_{i=1}^M \zeta_i, \quad g := \frac{1}{K}\sum_{j=1}^K \tilde{\zeta}_j$$
+
+      <h3>2. 全局证明依赖链</h3>
+      <div class="diagram-card">
+        <svg viewBox="0 0 780 430" width="100%" height="auto" role="img" aria-label="论文完整证明依赖链流程图">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+          </defs>
+          <!-- Row 1: Module 1 -->
+          <rect x="20" y="16" width="350" height="68" rx="10" fill="var(--bg-card)" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="195" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">模块一：Condition 1 &amp; Lemma 2</text>
+          <text x="195" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">参数雅可比非正交 → Prop 1–2 / Theorem 3 (跳板模型)</text>
+
+          <!-- Row 1 right: Module 2 -->
+          <rect x="410" y="16" width="350" height="68" rx="10" fill="var(--bg-card)" stroke="#059669" stroke-width="1.6"/>
+          <text x="585" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">模块二：Lemma 1 &amp; Corollary 2</text>
+          <text x="585" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">逐层递推 + 覆盖数 → 泛化界 ε_M, ε_K (App. L 去奇异)</text>
+
+          <!-- Row 2: Condition 2 -->
+          <rect x="215" y="122" width="350" height="58" rx="10" fill="var(--accent-soft)" stroke="#2563eb" stroke-width="1.4"/>
+          <text x="390" y="146" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">Condition 2：无损回退选择规则</text>
+          <text x="390" y="166" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">剥离非凸优化黑盒，提取非负优化增益 Δ_ERM ≥ 0</text>
+
+          <!-- Arrows to Condition 2 -->
+          <line x1="195" y1="84" x2="320" y2="122" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="585" y1="84" x2="460" y2="122" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+          <!-- Row 3: Two Paths -->
+          <rect x="20" y="218" width="350" height="72" rx="10" fill="var(--bg-card)" stroke="#64748b" stroke-width="1.5"/>
+          <text x="195" y="244" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">路径 A：Theorem 5（总体风险 + Hoeffding）</text>
+          <text x="195" y="264" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">惩罚更紧 2ε_M，但 Δ_R → 0 时概率界失效</text>
+          <text x="195" y="280" text-anchor="middle" fill="var(--text-light)" font-size="10.5">K → ∞ 收敛至 Theorem 7</text>
+
+          <rect x="410" y="218" width="350" height="72" rx="10" fill="var(--bg-card)" stroke="#2563eb" stroke-width="2"/>
+          <text x="585" y="244" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">路径 B：Theorem 2（训练/测试直接对冲）</text>
+          <text x="585" y="264" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">代价 2(ε_M + ε_K)，退化区 Δ_R^test = 0 依然稳健</text>
+          <text x="585" y="280" text-anchor="middle" fill="var(--accent)" font-size="10.5">核心主定理：无需总体裕度非退化</text>
+
+          <line x1="330" y1="180" x2="210" y2="218" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="450" y1="180" x2="570" y2="218" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+          <!-- Row 4: Module 4 & Module 5 -->
+          <rect x="20" y="332" width="350" height="74" rx="10" fill="var(--bg-card)" stroke="#d97706" stroke-width="1.6"/>
+          <text x="195" y="358" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">模块四：Theorem 4 &amp; Corollary 3</text>
+          <text x="195" y="378" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">两次切比雪夫不等式 → P(μᵀg ≤ 0) = O(1/MN + 1/KN)</text>
+          <text x="195" y="395" text-anchor="middle" fill="var(--text-light)" font-size="10.5">确立宽度 N 的“有限样本可观测性”使命</text>
+
+          <rect x="410" y="332" width="350" height="74" rx="10" fill="var(--bg-card)" stroke="#7c3aed" stroke-width="1.6"/>
+          <text x="585" y="358" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">模块五：Appendix M（两阶段幂律包络）</text>
+          <text x="585" y="378" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">Bernstein + McDiarmid + Lemma M.8 非线性递推</text>
+          <text x="585" y="395" text-anchor="middle" fill="var(--text-light)" font-size="10.5">O(k^(-1/b)) 信号主导 → O(k^(-1/(1+2b))) 噪声主导</text>
+
+          <line x1="500" y1="290" x2="260" y2="332" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="585" y1="290" x2="585" y2="332" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+        </svg>
+        <div class="diagram-caption">图 1：论文五个核心理论模块之间的证明依赖关系</div>
+      </div>
+
+      <!-- Section 2 -->
+      <h2 id="sec-module1">二、模块一：一阶非退化条件与跳板模型存在性</h2>
+
+      <h3 id="sec-m1-jacobian">1. 参数雅可比与方向导数恒等式（Lemma 2）</h3>
+      <p>
+        记 $q(z, y) := \nabla_z l(f_{\text{top}}(z), y) \in \mathbb{R}^N$。固定旧模型，仅移动新插入残差块的参数 $\theta \in \mathbb{R}^p$，定义总体风险关于新参数的剖面 $\mathcal{R}_h(\theta) := \mathbb{E}_{(x,y)\sim\mathcal{D}}[l(f_{\text{top}}(z + h_\theta(z)), y)]$，显然 $\mathcal{R}_h(0) = R(f_{\text{old}}^*)$。
+      </p>
+      <p>
+        定义残差块在零初始化处的<strong>参数雅可比</strong>（注意不是对输入 $z$ 的雅可比）：
+      </p>
+      $$J_\theta h_0(z) := \left.\frac{\partial h_\theta(z)}{\partial \theta}\right|_{\theta=0} \in \mathbb{R}^{N \times p}$$
+      <p>
+        沿一维参数路径 $\theta(\eta) = \eta u$（$u \in \mathbb{R}^p$），由 $h_0(z) = 0$ 及可微性，有展开 $h_{\eta u}(z) = \eta J_\theta h_0(z) u + r_\eta(z)$，其中余项满足 $\mathbb{E}\|r_\eta(z)\| / |\eta| \to 0$。令 $\phi_u(z) := J_\theta h_0(z) u \in \mathbb{R}^N$ 表示该参数方向诱导的一阶隐藏空间微扰，新残差块张成的一阶切空间为 $\mathcal{T}_h := \{z \mapsto J_\theta h_0(z) u : u \in \mathbb{R}^p\}$。在路径可微且期望与求导可交换（Assumption 1）下，对复合损失按链式法则求导即得方向导数恒等式（Lemma 2）：
+      </p>
+      $$D\mathcal{R}_h(0)[u] = \left.\frac{d}{d\eta}\mathcal{R}_h(\eta u)\right|_{\eta=0} = \mathbb{E}_{(x,y)\sim\mathcal{D}}\left[ q(z, y)^\top J_\theta h_0(z) u \right] =: a_u$$
+
+      <h3 id="sec-m1-equiv">2. Condition 1 的充要等价性与平稳性解耦（Proposition 1）</h3>
+      <div class="box">
+        <div class="box-title">Proposition 1（固定插入层 $l^*$ 的一阶充要条件）</div>
+        <p>在路径可微与期望求导可交换假设下，以下四个命题严格等价：</p>
+        <ol>
+          <li>存在参数方向 $u \in \mathbb{R}^p$ 使得 $a_u < 0$（Condition 1）；</li>
+          <li>零初始化处存在严格下降的一阶方向：$\exists u \in \mathbb{R}^p, \ D\mathcal{R}_h(0)[u] < 0$；</li>
+          <li>总体风险对新块参数的梯度非零：$\nabla_\theta \mathcal{R}_h(0) = \mathbb{E}[J_\theta h_0(z)^\top q(z, y)] \neq 0$；</li>
+          <li>激活梯度泛函与新块切空间非正交：$\exists \phi \in \mathcal{T}_h, \ \mathbb{E}[q(z, y)^\top \phi(z)] \neq 0$。</li>
+        </ol>
+      </div>
+      <p>
+        <strong>证明要点</strong>：由 Lemma 2 直接得 $(1) \Leftrightarrow (2)$。由于映射 $u \mapsto a_u$ 是 $\mathbb{R}^p$ 上的线性泛函且参数空间对取反封闭（若 $a_u > 0$ 则取 $-u$ 使 $a_{-u} < 0$），故存在负方向等价于泛函非恒为零，即 $\nabla_\theta \mathcal{R}_h(0) \neq 0$，得 $(1) \Leftrightarrow (3)$。再由 $\mathcal{T}_h$ 的定义，$a_\cdot \not\equiv 0$ 恰等价于存在 $\phi_u \in \mathcal{T}_h$ 使得 $\mathbb{E}[q(z,y)^\top \phi_u(z)] \neq 0$，得 $(1) \Leftrightarrow (4)$。
+      </p>
+      <p>
+        这一等价性直接回答了“旧模型已经收敛为何加深仍有效”：旧模型平稳 $\nabla_{\theta_{\text{old}}} R(f_{\text{old}}^*) = 0$ 仅意味着激活梯度 $q$ 与旧参数切空间正交（$q \perp \mathcal{T}_{\text{old}}$），既不蕴含 $q = 0$，也不蕴含 $q \perp \mathcal{T}_h$。只要新残差块打开至少一个与 $q$ 非正交的新方向，扩展模型在嵌入点 $\theta = 0$ 处即不再平稳。
+      </p>
+
+      <h3 id="sec-m1-zero">3. 标准零输出残差块的可实现性与跳板构造（Corollary 1 / 6 &amp; Theorem 3）</h3>
+      <p>
+        ResNet 卷积块以及 Transformer 的普通 MLP、SwiGLU 门控 MLP、Attention 子层，均可统一抽象为“前置特征提取 + 末层线性投影”结构：
+      </p>
+      $$h_{U, V}(z) = V \psi_U(z), \quad \psi_U: \mathbb{R}^N \to \mathbb{R}^m, \quad V \in \mathbb{R}^{N \times m}$$
+      <p>
+        若将整个残差块全零初始化，参数雅可比可能退化为零；但若<strong>仅将末层输出投影初始化为零（$V = 0$），保持前置特征提取器 $U = U_0$ 非零初始化</strong>，则 $h_{U_0, 0}(z) = 0$ 严格还原旧模型。此时虽然输入雅可比 $\left.\frac{\partial h}{\partial z}\right|_{V=0} = 0$，但对 $V$ 的参数雅可比非零：$J_V h_0(z)[\Delta V] = \Delta V \psi_{U_0}(z)$。
+      </p>
+      <p>
+        定义激活梯度与残差特征的跨样本相关性矩阵 $C_{\text{pop}} := \mathbb{E}[q(z, y) \psi_{U_0}(z)^\top] \in \mathbb{R}^{N \times m}$，则 $a_{\Delta V} = \langle \Delta V, C_{\text{pop}} \rangle_F$。当且仅当 $C_{\text{pop}} \neq 0$ 时 Condition 1 成立，且直接取 $\Delta V = -C_{\text{pop}}$ 即有：
+      </p>
+      $$D\mathcal{R}_h(0)[\Delta V] = -\left\|C_{\text{pop}}\right\|_F^2 < 0$$
+      <p>
+        由零点可微性，必存在充分小步长 $\eta_{\text{pop}} > 0$ 使 $G(\eta_{\text{pop}}) < G(0) = R(f_{\text{old}}^*)$，由此构造出<strong>总体跳板模型</strong> $\tilde{f}_{\text{pop}}(x) := f_{\text{top}}(z + h_{\eta_{\text{pop}} v_{\text{pop}}}(z)) \in \mathcal{H}_{\text{new}}$，其确定性总体裕度满足 $\Delta_R := R(f_{\text{old}}^*) - R(\tilde{f}_{\text{pop}}) > 0$（Theorem 3）。将期望替换为训练集均值 $C_S := \frac{1}{M}\sum_{i=1}^M q_i \psi_{U_0}(z_i)^\top$，平行地得到经验充要条件（Proposition 2）与<strong>训练集跳板模型</strong> $\tilde{f}_S$（Corollary 5），满足 $\mathcal{L}_{\text{train}}(\tilde{f}_S) < \mathcal{L}_{\text{train}}(f_{\text{old}}^*)$。
+      </p>
+      <div class="box amber">
+        <div class="box-title">边界说明：“最深模型（Deepest-Model）”的函数定义</div>
+        <p>
+          当所有允许插入层的 Condition 1 均失效时，一阶跳板机制耗尽，论文将此状态定义为功能意义上的“最深模型”。该充要性仅针对一阶局部机制，不排除高阶或非局部改进（例如一维剖面 $R(\theta) = R(0) - \theta^4$ 满足 $R'(0) = 0$ 但在 $\theta \neq 0$ 处严格下降）。
+        </p>
+      </div>
+
+      <!-- Section 3 -->
+      <h2 id="sec-module2">三、模块二：归一化残差网络的范数 Rademacher 复杂度界</h2>
+      <p>
+        考虑 $L$ 层网络 $z_0 = x$，$z_{l+1} = T_l(z_l; \theta_l)$（$l=0,\dots,L-1$），$f_\Theta(x) = f_{\text{top}}(z_L; U)$，将所有可变参数块重标号为 $\vartheta_j \in \mathbb{R}^{d_j}$（$j=1,\dots,J$），满足 $\|\vartheta_j\|_F \le b_j$，总参数维数 $d_{\text{tot}} = \sum_{j=1}^J d_j$。
+      </p>
+
+      <h3 id="sec-m2-lemma1">1. Lemma 1 的完整六步证明</h3>
+      <p>假设每层在可达隐状态集 $\mathcal{Z}_l$ 上满足输入 Lipschitz 常数 $A_l$ 与参数 Lipschitz 常数 $P_l$，顶层映射满足 $L_{\text{top}}$ 与 $P_{\text{top}}$：</p>
+      <ol>
+        <li>
+          <strong>逐层隐状态灵敏度递推</strong>：固定输入 $x$ 与两组可行参数 $\Theta, \Theta'$，记 $e_l := \|z_l - z_l'\|$（$e_0 = 0$）。由三角不等式得 $e_{l+1} \le A_l e_l + P_l \|\theta_l - \theta_l'\|_F$，迭代展开得：
+          $$\|z_L - z_L'\| \le \sum_{l=0}^{L-1} P_l \left(\prod_{k=l+1}^{L-1} A_k\right) \|\theta_l - \theta_l'\|_F$$
+        </li>
+        <li>
+          <strong>输出与损失的全局灵敏度</strong>：复合 $f_{\text{top}}$ 与 $L_l$-Lipschitz 损失 $F_\Theta(x, y) := l(f_\Theta(x), y)$，定义层级灵敏度放大因子 $\Lambda_l := L_{\text{top}} P_l \prod_{k=l+1}^{L-1} A_k$（$\Lambda_{\text{top}} := P_{\text{top}}$）及 $a_j := L_l \Lambda_j$，取上确界得：
+          $$\|F_\Theta - F_{\Theta'}\|_\infty \le \sum_{j=1}^J a_j \|\vartheta_j - \vartheta_j'\|_F$$
+        </li>
+        <li>
+          <strong>参数空间 $L_\infty$ 覆盖网与体积比界</strong>：对活跃块 $I = \{j : a_j > 0\}$ 分配半径 $r_j := \frac{\epsilon_0}{J a_j}$，在伪度量 $d_r(\Theta, \Theta') := \max_{j \in I} \frac{\|\vartheta_j - \vartheta_j'\|_F}{r_j}$ 下取极大 $1$-分离集 $\{\Theta^{(1)}, \dots, \Theta^{(Q)}\}$。半径 $r_j/2$ 的乘积开球两两不相交且包含于半径 $b_j + r_j/2$ 的球内，比较欧氏体积得：
+          $$Q \le \prod_{j \in I} \left(1 + \frac{2 b_j}{r_j}\right)^{d_j} \implies \log Q \le \sum_{j=1}^J d_j \log\left(1 + \frac{2 b_j J L_l \Lambda_j}{\epsilon_0}\right)$$
+          由极大性，任意 $\Theta \in \mathcal{K}$ 均有中心 $\Theta^{(q)}$ 满足 $\|F_\Theta - F_{\Theta^{(q)}}\|_\infty \le \frac{|I|}{J}\epsilon_0 \le \epsilon_0$。
+        </li>
+        <li>
+          <strong>有限类 Rademacher 界</strong>：记 $v_i^{(q)} := F_{\Theta^{(q)}}(x_i, y_i) \in [0, B_l]$ 与 $Z_q := \frac{1}{m}\sum_{i=1}^m \sigma_i v_i^{(q)}$。利用 $\cosh(u) \le e^{u^2/2}$，对任意 $t > 0$ 有 $\mathbb{E}_\sigma e^{t Z_q} \le \exp\left(\frac{t^2 B_l^2}{2m}\right)$。结合 Jensen 不等式并对 $t$ 优化，得 $\hat{\mathfrak{R}}_S(\mathcal{F}_{\epsilon_0}) \le B_l \sqrt{\frac{2\log Q}{m}}$。
+        </li>
+        <li>
+          <strong>覆盖误差传递与化简</strong>：将任意 $F_\Theta$ 与最近中心作差，误差不超过 $\epsilon_0$，取 $\bar{b} = \max_j b_j$、$\Lambda_{\max} = \max_j \Lambda_j$，得：
+          $$\hat{\mathfrak{R}}_S(l \circ \mathcal{H}) \le B_l \sqrt{\frac{2 d_{\text{tot}}}{m} \log\left(1 + \frac{2\bar{b} J L_l \Lambda_{\max}}{\epsilon_0}\right)} + \epsilon_0$$
+        </li>
+        <li>
+          <strong>一致泛化界与架构放大因子（Corollary 2 &amp; Appendix F.1）</strong>：代入标准 Rademacher 泛化界并取 $\rho = m^{-1/2}$，以至少 $1-\delta$ 概率一致成立 $\sup_{f \in \mathcal{H}} |R(f) - \mathcal{L}_S(f)| \le \epsilon_{\text{gen}}^{\text{norm}}(\mathcal{H}, m, \delta)$：
+          $$\epsilon_{\text{gen}}^{\text{norm}}(\mathcal{H}, m, \delta) := 2B_l \sqrt{\frac{2 d \cdot \Gamma_{\text{arch}}(L, N, m)}{m}} + \frac{2}{\sqrt{m}} + 3B_l \sqrt{\frac{\log(2/\delta)}{2m}}$$
+          其中 $\Gamma_{\text{arch}}(L, N, m) := \log(2\bar{b} L L_l \Lambda_{\max}\sqrt{m} + 1)$。当深度 $L$、宽度 $N$ 与归一化常数同步扩展时，有效统计维度变为 $d_{\text{stat}} := d \cdot \Gamma_{\text{arch}}(L, N, m)$，数据量 $m$ 必须同步增长以覆盖该统计代价。
+        </li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>归一化位置</th>
+              <th>层更新形式 $T_l(z; W_l)$</th>
+              <th>输入 Lipschitz 常数 $A_l$</th>
+              <th>参数 Lipschitz 常数 $P_l$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Post-Norm</strong></td>
+              <td>$\mathcal{N}_l(z + h_l(z; W_l))$</td>
+              <td>$c_l (1 + s_l)$</td>
+              <td>$c_l L_l^{(p)} B_*$，其中 $B_* = \max\{B_x, B_{\text{norm}}\}$</td>
+            </tr>
+            <tr>
+              <td><strong>Pre-Norm</strong></td>
+              <td>$z + h_l(\mathcal{N}_l(z); W_l)$</td>
+              <td>$1 + c_l s_l$</td>
+              <td>$L_l^{(p)} B_{\text{norm}}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-m2-eng">2. 利用工程稳定项 $\epsilon_{\text{eng}}$ 移除原点奇异假设（Appendix L）</h3>
+      <p>
+        理想化分析通常需要假设归一化输入严格远离原点（$\inf_{x,\theta,l} \|z_l + h_l(z_l)\| \ge r_{\min} > 0$）。论文直接对实际实现中的 $\mathrm{RMSNorm}_\epsilon(x) = \mathrm{diag}(\gamma)\frac{x}{s(x)}$（$s(x) := \sqrt{\|x\|^2/N + \epsilon_{\text{eng}}}$）求雅可比：
+      </p>
+      $$J_\epsilon(x) = \frac{\mathrm{diag}(\gamma)}{s(x)} - \frac{\mathrm{diag}(\gamma) x x^\top}{N s(x)^3}$$
+      <p>
+        利用 $s(x)^2 \ge \epsilon_{\text{eng}}$ 与 $\frac{\|x\|^2/N}{s(x)^3} \le \frac{1}{\sqrt{\epsilon_{\text{eng}}}}$，直接得到全局一致谱范数界：
+      </p>
+      $$\|J_\epsilon(x)\|_\sigma \le \frac{2\gamma_{\max}}{\sqrt{\epsilon_{\text{eng}}}}, \quad \forall x \in \mathbb{R}^N$$
+      <p>
+        LayerNorm（等价于左乘谱范数不超过 $1$ 的中心化投影阵 $P = I - \frac{1}{N}\mathbf{1}\mathbf{1}^\top$）与评估模式下固定统计量的 BatchNorm（$c_{\text{BN}} = \max_i \frac{|\gamma_i|}{\sqrt{\sigma_i^2 + \epsilon_{\text{BN}}}}$）同理，从而彻底移除 $r_{\min}$ 假设。
+      </p>
+
+      <!-- Section 4 -->
+      <h2 id="sec-module3">四、模块三：优化解耦与两条互补的测试风险闭环</h2>
+      <p>
+        为将非凸优化收敛性与统计风险比较解耦，论文引入<strong>无损回退选择规则（Condition 2）</strong>：设训练算法返回的模型为 $f_{\text{alg}} \in \mathcal{H}_{\text{new}}$，最终选定模型为 $f_{\text{new}} \in \arg\min_{f \in \{f_{\text{alg}}, \tilde{f}\}} \mathcal{L}_{\text{train}}(f)$，由此定义非负优化增益 $\Delta_{\text{ERM}} := \mathcal{L}_{\text{train}}(\tilde{f}) - \mathcal{L}_{\text{train}}(f_{\text{new}}) \ge 0$。记 $\epsilon_M := \epsilon_{\text{gen}}^{\text{norm}}(\mathcal{H}_{\text{new}}, M, \delta)$，$\epsilon_K := \epsilon_{\text{gen}}^{\text{norm}}(\mathcal{H}_{\text{new}}, K, \delta)$。
+      </p>
+
+      <h3 id="sec-m3-pathA">路径 A：经由总体风险的经典路径（Theorem 5）</h3>
+      <p>
+        取 $\tilde{f} = \tilde{f}_{\text{pop}}$。对固定模型 $f_{\text{old}}^*$、$\tilde{f}_{\text{pop}}$ 及条件于训练集后固定的 $f_{\text{new}}$，在测试集 $S_{\text{test}}$ 上分别应用步长 $t = \Delta_R / 4$ 的 Hoeffding 不等式（总测试失败概率 $\delta_{\text{test}} = 6\exp\left(-\frac{K\Delta_R^2}{8B_l^2}\right)$），结合训练集上的 Lemma 1，串联得：
+      </p>
+      $$\begin{aligned}
+      \mathcal{L}_{\text{test}}(f_{\text{new}}) &\le R(f_{\text{new}}) + \frac{\Delta_R}{4} \le \mathcal{L}_{\text{train}}(f_{\text{new}}) + \epsilon_M + \frac{\Delta_R}{4} \\
+      &\le \mathcal{L}_{\text{train}}(\tilde{f}_{\text{pop}}) - \Delta_{\text{ERM}} + \epsilon_M + \frac{\Delta_R}{4} \\
+      &\le R(\tilde{f}_{\text{pop}}) - \Delta_{\text{ERM}} + 2\epsilon_M + \frac{\Delta_R}{4} \\
+      &= R(f_{\text{old}}^*) - \Delta_R - \Delta_{\text{ERM}} + 2\epsilon_M + \frac{\Delta_R}{4} \\
+      &\le \mathcal{L}_{\text{test}}(f_{\text{old}}^*) - \frac{\Delta_R}{2} - \Delta_{\text{ERM}} + 2\epsilon_M
+      \end{aligned}$$
+
+      <h3 id="sec-m3-pathB">路径 B：训练集/测试集直接对冲路径（Theorem 2，核心亮点）</h3>
+      <p>
+        为克服逼近最深模型区时 $\Delta_R \to 0$ 导致 Hoeffding 失效的瓶颈，Theorem 2 选用训练集跳板 $\tilde{f}_S$，彻底绕开总体风险与 Hoeffding 不等式。在独立的 $S_{\text{train}}$ 与 $S_{\text{test}}$ 上双边应用 Lemma 1，记 $\epsilon_{TT} := \epsilon_M + \epsilon_K$，以至少 $1 - 2\delta$ 概率对 $\forall f \in \mathcal{H}_{\text{new}}$ 一致成立 $|\mathcal{L}_{\text{train}}(f) - \mathcal{L}_{\text{test}}(f)| \le \epsilon_{TT}$。四行直接闭合：
+      </p>
+      $$\begin{aligned}
+      \mathcal{L}_{\text{test}}(f_{\text{new}}) &\le \mathcal{L}_{\text{train}}(f_{\text{new}}) + \epsilon_{TT} \\
+      &\le \mathcal{L}_{\text{train}}(\tilde{f}_S) - \Delta_{\text{ERM}} + \epsilon_{TT} \\
+      &\le \mathcal{L}_{\text{test}}(\tilde{f}_S) - \Delta_{\text{ERM}} + 2\epsilon_{TT} \\
+      &= \mathcal{L}_{\text{test}}(f_{\text{old}}^*) - \Delta_R^{\text{test}} - \Delta_{\text{ERM}} + 2(\epsilon_M + \epsilon_K)
+      \end{aligned}$$
+      <p>
+        其中 $\Delta_R^{\text{test}} := \mathcal{L}_{\text{test}}(f_{\text{old}}^*) - \mathcal{L}_{\text{test}}(\tilde{f}_S)$。当 $\Delta_R^{\text{test}} + \Delta_{\text{ERM}} > 2(\epsilon_M + \epsilon_K)$ 时即获严格改善；即便在极端退化情形（$\tilde{f}_S = f_{\text{old}}^*$，$\Delta_R^{\text{test}} = 0$），只要 $\Delta_{\text{ERM}} \ge 2(\epsilon_M + \epsilon_K)$，不等式依然严格保证测试风险不恶化。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>路径 A（Theorem 5）</th>
+              <th>路径 B（Theorem 2）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>比较跳板</strong></td>
+              <td>总体跳板 $\tilde{f}_{\text{pop}}$（确定性裕度 $\Delta_R > 0$）</td>
+              <td>训练集跳板 $\tilde{f}_S$（随机有限测试裕度 $\Delta_R^{\text{test}}$）</td>
+            </tr>
+            <tr>
+              <td><strong>测试集搬运工具</strong></td>
+              <td>三次 Hoeffding 不等式</td>
+              <td>双边 Lemma 1 一致泛化界直接对冲</td>
+            </tr>
+            <tr>
+              <td><strong>泛化惩罚项</strong></td>
+              <td>$2\epsilon_M$（非退化区更紧）</td>
+              <td>$2(\epsilon_M + \epsilon_K)$（略松但无退化奇点）</td>
+            </tr>
+            <tr>
+              <td><strong>近最深模型区表现</strong></td>
+              <td>$\Delta_R \to 0$ 时 $\delta_{\text{test}} \to 1$ 失效</td>
+              <td>$\Delta_R^{\text{test}} = 0$ 时依然给出有效判据</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        当 $K \to \infty$ 时，两条路径均收敛至同一总体风险极限（Theorem 7）。此外，附录 K 指出，在近最深模型区若旧网络 $(f_{\text{top}}, f_{\text{bot}})$ 近似固定、新增自由度局部化在跳板子空间 $\mathcal{F}_{\text{res}}$ 内，有效泛化代价会从全网参数规模坍缩至子空间复杂度包络 $\Gamma_{\text{deep}}$。
+      </p>
+
+      <!-- Section 5 -->
+      <h2 id="sec-module4">五、模块四：有限样本梯度对齐与宽度的数学使命（Theorem 4）</h2>
+      <p>
+        在 Theorem 2 中，$\Delta_R^{\text{test}}$ 是随机变量。在小步长一阶展开下（Corollary 3），若残差块实现常微扰方向 $u_S(z) \equiv -\mu$（例如通过零初始化残差块的可训练输出偏置实现），则有：
+      </p>
+      $$\mathcal{L}_{\text{test}}(\tilde{f}_{S,\eta}) = \mathcal{L}_{\text{test}}(f_{\text{old}}^*) - \eta \mu^\top g + o(\eta) \implies \Delta_R^{\text{test}} = \eta \mu^\top g + o(\eta)$$
+      <p>
+        因此，$\Delta_R^{\text{test}} > 0$ 的概率支撑转化为控制<strong>训练/测试激活梯度错位概率</strong> $\mathbb{P}(\mu^\top g \le 0)$。
+      </p>
+
+      <div class="box">
+        <div class="box-title">Theorem 4 完整推导（两次切比雪夫不等式）</div>
+        <p>
+          固定参考模型（条件于 $\mathcal{F}_0$），假设激活梯度协方差矩阵谱受控（Assumption 3：$\lambda_{\max}(\Sigma) \le C_\Sigma \tau^2$）。定义好事件 $A := \left\{ \mu^\top \bar{\mu} \ge \frac{1}{2}\|\bar{\mu}\|^2 \right\}$，拆分失败事件：
+        </p>
+        $$\mathbb{P}(\mu^\top g \le 0) \le \mathbb{P}(A^c) + \mathbb{P}(\mu^\top g \le 0, A)$$
+        <p>
+          <strong>第一步（训练集偏离项）</strong>：事件 $A^c$ 蕴含 $|(\mu - \bar{\mu})^\top \bar{\mu}| \ge \frac{1}{2}\|\bar{\mu}\|^2$。由 $\mathrm{Var}((\mu-\bar{\mu})^\top\bar{\mu}) = \frac{1}{M}\bar{\mu}^\top \Sigma \bar{\mu} \le \frac{C_\Sigma \tau^2}{M}\|\bar{\mu}\|^2$，应用切比雪夫不等式得：
+        </p>
+        $$\mathbb{P}(A^c) \le \frac{\frac{C_\Sigma \tau^2}{M}\|\bar{\mu}\|^2}{\frac{1}{4}\|\bar{\mu}\|^4} = \frac{4 C_\Sigma \tau^2}{M \|\bar{\mu}\|^2}$$
+        <p>
+          <strong>第二步（测试集波动项）</strong>：对 $S_{\text{train}}$ 取条件，此时 $\mu$ 固定而 $g$ 独立，有 $\mathbb{E}[\mu^\top g \mid S_{\text{train}}] = \mu^\top \bar{\mu}$ 与 $\mathrm{Var}(\mu^\top g \mid S_{\text{train}}) = \frac{1}{K}\mu^\top \Sigma \mu \le \frac{C_\Sigma \tau^2}{K}\|\mu\|^2$。在事件 $A$ 上再次应用条件切比雪夫不等式：
+        </p>
+        $$\mathbb{P}(\mu^\top g \le 0 \mid S_{\text{train}}) \le \frac{\mathrm{Var}(\mu^\top g \mid S_{\text{train}})}{(\mu^\top \bar{\mu})^2} \le \frac{4 C_\Sigma \tau^2 \|\mu\|^2}{K \|\bar{\mu}\|^4}$$
+        <p>
+          对 $S_{\text{train}}$ 取期望并代入 $\mathbb{E}\|\mu\|^2 = \|\bar{\mu}\|^2 + \frac{\mathrm{tr}(\Sigma)}{M}$，合并两步即得精确有限样本对齐上界：
+        </p>
+        $$\mathbb{P}(\mu^\top g \le 0) \le \frac{4 C_\Sigma \tau^2}{M \|\bar{\mu}\|^2} + \frac{4 C_\Sigma \tau^2}{K \|\bar{\mu}\|^2} + \frac{4 C_\Sigma \tau^2 \mathrm{tr}(\Sigma)}{KM \|\bar{\mu}\|^4}$$
+      </div>
+
+      <p>
+        在均匀激活区（$\|\bar{\mu}\|^2 = \Theta(N)$ 且 $\mathrm{tr}(\Sigma) \le N\tau^2$），第三项为 $O(\frac{1}{KMN})$ 的高阶小量，整体界简化为：
+      </p>
+      $$\mathbb{P}(\mu^\top g \le 0) = O\left(\frac{1}{MN} + \frac{1}{KN}\right)$$
+
+      <div class="tri-grid">
+        <div class="tri-card">
+          <span class="tag">DEPTH 深度</span>
+          <h4>创造新的改进方向</h4>
+          <p>通过插入残差块打开非正交切空间，提供一阶下降信号；但在深层逼近最深模型区时，剩余信号 $\|\bar{\mu}\|$ 不断衰减。</p>
+        </div>
+        <div class="tri-card">
+          <span class="tag">WIDTH 宽度</span>
+          <h4>稳住有限样本可观测性</h4>
+          <p>在深层弱信号区放大聚合信号 $\|\bar{\mu}\|^2$，以 $O(1/MN + 1/KN)$ 压低错位概率，防止微弱增益被采样噪声淹没。</p>
+        </div>
+        <div class="tri-card">
+          <span class="tag">DATA 数据</span>
+          <h4>支付模型扩张的统计代价</h4>
+          <p>同步压低错位概率与泛化惩罚 $2(\epsilon_M + \epsilon_K)$，决定扩张后的有效统计维度成本能否被兜住。</p>
+        </div>
+      </div>
+
+      <!-- Section 6 -->
+      <h2 id="sec-module5">六、模块五：从定性机制推进至两阶段幂律（Appendix M）</h2>
+      <p>
+        附录 M 考察了多步纯跳板生长算法（Algorithm M.1，设 $\Delta_{\text{ERM}} = 0$）：在第 $k$ 步插入冻结随机特征的零输出残差块 $V \psi_k(z)$，抽取 $M$ 个新鲜样本计算梯度矩阵估计 $\hat{C}_k := \frac{1}{M}\sum_{i=1}^M \Xi_k(x_i, y_i)$（$\Xi_k := q_k \psi_k^\top$），按收缩步长 $\lambda_k \in [0, 1]$ 更新 $V_k := -\frac{\lambda_k}{\beta_{V,k}} \hat{C}_k$。记真实均值 $\bar{C}_k = \mathbb{E}[\Xi_k]$、信号强度 $s_k = \|\bar{C}_k\|_F^2$、估计误差 $E_k = \hat{C}_k - \bar{C}_k$ 及超额风险 $\Delta_k := R(f_k) - R(f^\circ)$。
+      </p>
+
+      <ol>
+        <li>
+          <strong>信号-风险下界（Lemma M.1 &amp; M.2）</strong>：设 $\Pi_k^J$ 为可捕获子空间 $\mathbb{H}_k^J$ 上的正交投影，归一化捕获率 $\kappa_k := \frac{\|\bar{C}_k\|_F}{\sqrt{\beta_{V,k}}\|\Pi_k^J \nabla R(f_k)\|_{\mathbb{H}}}$。在损失凸性（或 Łojasiewicz 替代条件）、距离有界 $\|P_\circ(f_k - f^\circ)\|_{\mathbb{H}} \le \rho$ 以及定量捕获率假设 $\kappa_k \ge \kappa_0 \Delta_k^{(b-1)/2}$ 下，由 Cauchy-Schwarz 不等式绑定信号与超额风险：
+          $$\frac{s_k}{\beta_{V,k}} = \kappa_k^2 \|\Pi_k^J \nabla R(f_k)\|_{\mathbb{H}}^2 \ge c_{\text{lo}} \Delta_k^{1+b}, \qquad c_{\text{lo}} := \frac{\kappa_0^2}{\rho^2}$$
+        </li>
+        <li>
+          <strong>高概率单步下降与收缩步长（Theorem M.3 &amp; M.5）</strong>：由射线曲率上界得确定性单步界：
+          $$R(f_{k+1}) - R(f_k) \le \frac{1}{\beta_{V,k}}\left[ -\lambda\left(1-\frac{\lambda}{2}\right)s_k - \lambda(1-\lambda)\langle E_k, \bar{C}_k \rangle_F + \frac{\lambda^2}{2}\|E_k\|_F^2 \right]$$
+          分别用 <strong>Bernstein 不等式</strong>控制方向投影 $\langle E_k, \bar{C}_k \rangle_F \ge -a_k \sqrt{s_k}$、用 <strong>McDiarmid 不等式</strong>控制误差范数 $\|E_k\|_F \le e_k$。取最优收缩步长 $\lambda_k = \min\{1, A_k/\Gamma_k\}$，当信号压过方向噪声（$a_k \le \sqrt{s_k}/2$）时得单步下降下界：
+          $$R(f_k) - R(f_{k+1}) \ge \frac{1}{16\beta_{V,k}} \min\left\{ s_k, \frac{s_k^2}{e_k^2} \right\}$$
+        </li>
+        <li>
+          <strong>非线性递推引理（Lemma M.8）</strong>：对满足 $x_{j+1} \le x_j - c_j x_j^{1+p}$（$p > 0$）的正序列，记 $t_j = c_j x_j^p \in (0, 1)$，利用 $u \mapsto (1-u)^{-p}$ 在 $[0, 1)$ 上的凸性 $(1-t_j)^{-p} \ge 1 + p t_j$，累加推出：
+          $$x_k \le \left( x_0^{-p} + p \sum_{j&lt;k} c_j \right)^{-1/p}$$
+        </li>
+        <li>
+          <strong>两阶段幂律包络（Theorem M.9）</strong>：将 Lemma M.2 代入单步下降下界，在噪声包络 $\hat{e}_k \le \bar{e}$ 下得两阶段递推 $\Delta_{k+1} \le \Delta_k - \frac{1}{16}\min\left\{ c_{\text{lo}} \Delta_k^{1+b}, \ \frac{c_{\text{lo}}^2 \Delta_k^{2+2b}}{\bar{e}^2} \right\}$，应用 Lemma M.8 导出：
+          <ul>
+            <li><strong>第一阶段（信号主导区，$\Delta_k \ge \Delta_I$）</strong>：取 $p = b$，按 $O(k^{-1/b})$ 衰减：
+              $$\Delta_k \le \left( \Delta_0^{-b} + \frac{b c_{\text{lo}}}{16} k \right)^{-1/b}$$
+            </li>
+            <li><strong>第二阶段（噪声主导区，$\Delta_{\text{sat}} \le \Delta_k \le \Delta_\times$）</strong>：取 $p = 1 + 2b$，过渡为更慢的 $O(k^{-1/(1+2b)})$ 衰减：
+              $$\Delta_k \le \left( \Delta_{k_0}^{-(1+2b)} + \frac{(1+2b) c_{\text{lo}}^2}{16\bar{e}^2}(k - k_0) \right)^{-\frac{1}{1+2b}}$$
+            </li>
+          </ul>
+        </li>
+      </ol>
+      <div class="box emerald">
+        <div class="box-title">显式实例化与可执行算法（Corollary M.11 &amp; Theorem M.10）</div>
+        <p>
+          在固定全行秩线性头 + Softmax 交叉熵损失下，上述曲率与有界性条件自动显式满足（$L_{l,k} = \sqrt{2}$，曲率常数 $\beta_{V,k}^{\text{nat}} = \frac{1}{2}\|W\|_\sigma^2 B_{\psi,k}^2$）。此外，Theorem M.10 利用二阶 U-统计量 $\hat{s} = \frac{1}{M'(M'-1)}\sum_{i\neq j}\langle \xi_i, \xi_j \rangle_F$ 构造了无需先验知识的保守可实现步长 $\hat{\lambda}_k$，完成了从理想步长到可执行算法的闭环。
+        </p>
+      </div>
+
+      <!-- Section 7 -->
+      <h2 id="sec-experiments">七、实验印证</h2>
+      <p>论文实验部分逐一检验了上述证明链路中的关键齿轮：</p>
+      <ul>
+        <li><strong>协方差近似对角结构（支撑 Assumption 3）</strong>：在 CIFAR-10/100（ResNet-8/56）与 ImageNet（ResNet-18）上，激活梯度协方差矩阵的非对角项高度集中于零附近，表明谱行为主要由坐标方差主导。</li>
+        <li><strong>深层一阶信号衰减与跳板生长验证</strong>：在 CIFAR-10/100 上，平均激活梯度 $l_2$ 范数随深度单调衰减，固定窄宽度时深层测试损失出现明显反弹；直接构造 <code>Old → Jumpboard → Growth</code> 序列（步长 $10^{-3}$）表明跳板模型稳定降低测试损失，且生长训练显著优于同构从头训练（Scratch）。</li>
+        <li><strong>Transformer 宽度-数据对齐验证（支撑 Theorem 4）</strong>：在 C4 语料上基于 48 个从头预训练、严格控制宽度的 32 层 LLaMA 风格 Transformer（宽度 $N \in \{512, 1024, 1536, 2048, 2560, 3072\}$，非嵌入参数量 0.11B 至 3.93B）进行了 50 万次蒙特卡洛重采样，清晰复现了“宽度 $N$ 与样本量 $(M, K)$ 越大，聚合一阶信号 $\|\hat{\mu}\|_2^2$ 越强且训练/测试梯度正对齐概率 $\Pr(\mu^\top g > 0)$ 越高”的理论预测。</li>
+      </ul>
+      <p>
+        总体而言，这套理论框架绕开了无限宽极限与强全局优化假设，用“局部一阶几何 + 范数覆盖数 + 两次切比雪夫对齐 + 两阶段非线性递推”搭起了一条从微观残差块插入直达宏观 Scaling 行为的严格证明链。
+      </p>
+    </article>
+  </div>
+
+  <footer>
+    <p>
+      ICLR 2027 理论解析 · Hosted on <a href="../">lvhaojieming.github.io</a>
+    </p>
+  </footer>
+
+  <script>
+    // Dark mode toggle with persistence
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const initial = saved || (prefersDark ? 'dark' : 'light');
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+      }
+
+      applyTheme(initial);
+      btn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('theme', next);
+        applyTheme(next);
+      });
+    })();
+
+    // Reading progress bar & TOC scroll-spy
+    (function () {
+      const bar = document.getElementById('progress-bar');
+      const links = Array.from(document.querySelectorAll('.toc a'));
+      const sections = links
+        .map(a => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      function onScroll() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
+        bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+
+        let currentId = sections[0] ? sections[0].id : '';
+        const offset = 110;
+        for (const sec of sections) {
+          if (sec.getBoundingClientRect().top <= offset) {
+            currentId = sec.id;
+          }
+        }
+        links.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
